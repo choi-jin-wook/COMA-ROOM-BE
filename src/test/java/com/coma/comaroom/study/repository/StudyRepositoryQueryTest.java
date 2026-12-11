@@ -27,7 +27,7 @@ class StudyRepositoryQueryTest {
             assertThat(repositories.getRepository(StudyMaterialRepository.class)).isNotNull();
             assertThat(repositories.getRepository(StudyManagerCandidateRepository.class)).isNotNull();
             assertThat(repositories.getRepository(StudyJoinRequestRepository.class)).isNotNull();
-            assertThat(repositories.getRepository(StudyAttendanceSessionRepository.class)).isNotNull();
+            assertThat(repositories.getRepository(StudyAttendanceRepository.class)).isNotNull();
         } finally {
             factory.destroy();
         }

@@ -19,7 +19,7 @@
 | 성공 응답 | `{ "data": T }` — 기존 `apiFetch`가 `data`를 추출 |
 | 오류 응답 | `{ "message": string }` 필수. `code: string` 추가 제안 |
 | 날짜/시간 | 시간대가 포함된 ISO 8601 문자열 제안 |
-| 식별자 | `studyId`, `memberId`, `planId`, `materialId`, `attendanceSessionId` |
+| 식별자 | `studyId`, `memberId`, `planId`, `materialId` |
 | 빈 목록 | `data.content: []` 반환. 조회 실패를 빈 목록으로 대체하지 않음 |
 | 페이지 | `page`는 0부터, `size` 기본 20·최대 100 제안 |
 
@@ -175,7 +175,7 @@
 
 요청: `{ eventId: integer, expirationTime: integer }`. `eventId`는 스터디장이 주최한 기존 STUDY 이벤트의 ID다.
 
-성공 응답: `201 Created`, `data: { attendanceSessionId: integer, qrCodeId: string, expiresAt: string }`. QR은 기존 이벤트 출석 로직에 따라 Redis에 유효 시간과 함께 저장된다.
+성공 응답: `201 Created`, `data: { qrCodeId: string, expiresAt: string }`. QR과 주차 연결 정보는 Redis에 유효 시간과 함께 저장된다.
 
 필수 조건: 해당 스터디장만 생성 가능, 주차 계획 존재, 스터디장이 주최한 기존 STUDY 이벤트. QR 유효시간은 1분 이상이며 상한은 없다.
 
@@ -186,6 +186,7 @@
 - 세션 종료·명단 조회가 필요한지 여부
 
 발급된 QR은 기존 `/api/event/attendances/checks`에서 처리한다.
+스터디 QR 출석 시 `study_attendance`에 주차와 회원을 기록한다. 동일 주차·회원 중복 출석은 허용하지 않는다.
 
 ## 9. 오류 처리 제안
 

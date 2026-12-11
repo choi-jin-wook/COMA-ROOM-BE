@@ -11,6 +11,7 @@ import com.coma.comaroom.event.repository.EventRepository;
 import com.coma.comaroom.member.entity.Major;
 import com.coma.comaroom.member.entity.Member;
 import com.coma.comaroom.member.entity.Role;
+import com.coma.comaroom.study.service.StudyAttendanceService;
 import com.coma.comaroom.utils.SecurityUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +39,7 @@ class EventServiceTest {
     @Mock private EventRepository eventRepository;
     @Mock private StringRedisTemplate redisTemplate;
     @Mock private EventParticipateRepository eventParticipateRepository;
+    @Mock private StudyAttendanceService studyAttendanceService;
     @Mock private ValueOperations<String, String> valueOperations;
 
     @InjectMocks
@@ -87,6 +89,7 @@ class EventServiceTest {
 
         assertThatNoException().isThrownBy(() -> eventService.createAttendance(dto));
         verify(eventRepository).findById(1L);
+        verify(studyAttendanceService).recordIfStudyQr("validQrCode", member);
         assertThat(member.getXp()).isEqualTo(event.getRewardXp());
     }
 

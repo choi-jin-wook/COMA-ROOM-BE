@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 @AllArgsConstructor
 public enum StudyError implements ErrorCode {
+    ATTENDANCE_CONFLICT("STUDY-019", HttpStatus.CONFLICT, "이미 해당 주차에 출석했습니다."),
     STUDY_NOT_FOUND("STUDY-001", HttpStatus.NOT_FOUND, "존재하지 않는 스터디입니다."),
     MEMBER_NOT_FOUND("STUDY-002", HttpStatus.NOT_FOUND, "존재하지 않는 회원입니다."),
     ALREADY_STUDY_MEMBER("STUDY-003", HttpStatus.BAD_REQUEST, "이미 스터디 멤버입니다."),

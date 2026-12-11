@@ -52,11 +52,13 @@ CREATE TABLE study_join_request (
     CONSTRAINT fk_study_join_member FOREIGN KEY (member_id) REFERENCES member(member_id)
 );
 
-CREATE TABLE study_attendance_session (
+CREATE TABLE study_attendance (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    plan_id BIGINT NOT NULL,
-    qr_code_id VARCHAR(36) NOT NULL UNIQUE,
-    expires_at DATETIME(6) NOT NULL,
-    CONSTRAINT fk_study_attendance_plan FOREIGN KEY (plan_id) REFERENCES study_week(id),
-    INDEX idx_study_attendance_expiry (plan_id, expires_at)
+    study_week_id BIGINT NOT NULL,
+    member_id BIGINT NOT NULL,
+    created_at DATETIME(6),
+    updated_at DATETIME(6),
+    CONSTRAINT uk_study_attendance_week_member UNIQUE (study_week_id, member_id),
+    CONSTRAINT fk_study_attendance_week FOREIGN KEY (study_week_id) REFERENCES study_week(id),
+    CONSTRAINT fk_study_attendance_member FOREIGN KEY (member_id) REFERENCES member(member_id)
 );

@@ -22,7 +22,7 @@
 - 출석 생성: 스터디장·계획 존재 검사 후 스터디장이 주최한 기존 STUDY 이벤트의 ID를 확인한다. 기존 이벤트 출석 서비스가 Redis에 QR과 유효 시간을 저장한다. expirationTime은 1 이상의 Integer 분 단위다.
 
 계획·참여 요청·출석 생성은 스터디 행 잠금을 사용한다. 주차와 참여 요청에는 DB 유일 제약도 둔다.
-스터디 출석 세션에는 주차와 이벤트 참조만 저장하고, QR 식별자와 만료 시각은 저장하지 않는다. 발급된 QR은 기존 이벤트 출석 처리 API에서 사용한다.
+스터디 QR의 주차 연결과 유효 시간은 Redis에 저장한다. 발급된 QR은 기존 이벤트 출석 처리 API에서 사용한다. 출석 완료 시 `study_attendance`에 주차와 회원을 기록하며, 같은 주차·회원의 중복 기록은 DB 유일 제약으로 막는다.
 기존 관리자 회원 추가/삭제 API는 유지한다. 활동명은 주차 계획의 `title`로 관리하며, 관리자 활동 추가/삭제 API는 제거했다.
 
 기존 `study_activity` 데이터에는 주차 번호가 없어 자동으로 `study_week`에 대응시킬 수 없다. 배포 전 데이터를 확인하여 각 활동의 주차 번호를 정하고, 해당 주차 계획의 `title`로 수동 이관한다. 이관이 끝나기 전에는 기존 테이블을 삭제하지 않는다. Hibernate `ddl-auto=update`는 사용하지 않는 테이블을 자동 삭제하지 않는다.
@@ -53,7 +53,7 @@ OCI 객체가 삭제되었으면 404, 조회 장애는 503을 반환한다. 버�
 ## 미확정 계약과 데이터
 
 명세의 제안 API까지 구현한 상태이며, 참여 승인 API는 포함하지 않는다. QR 인증과 XP 지급은 기존 이벤트 출석 API가 처리한다.
-스터디 출석 세션 생성은 기존 STUDY 이벤트와 연결된다.
+스터디 QR 발급은 기존 STUDY 이벤트와 연결된다. 해당 QR로 출석하면 이벤트 참여 기록과 스터디 주차 출석 기록을 함께 남긴다.
 파일 저장 방식은 Oracle Cloud Object Storage이며, 허용 형식·크기·URL 유효시간은 위 기본 정책을 적용했다.
 출석 유효시간 상한은 아직 추가하지 않았다.
 
@@ -66,7 +66,7 @@ OCI 객체가 삭제되었으면 404, 조회 장애는 503을 반환한다. 버�
 `docs/sql/study-api.sql`은 기존 MySQL dev 스키마에 적용할 수 있는 수동 마이그레이션이다.
 자동 실행이나 실제 DB 변경은 수행하지 않았다. 스키마가 이미 Hibernate update로 변경되었다면 중복 적용하지 않는다.
 누락된 활성 스터디장 소속을 등록한다.
-추가 테이블은 study_week, study_material, study_join_request, study_attendance_session이다.
+추가 테이블은 study_week, study_material, study_join_request, study_attendance이다. 기존 `study_attendance_session`이 있는 DB는 `docs/sql/study-attendance-record-migration.sql`을 적용한다. Hibernate `ddl-auto=update`는 기존 세션 테이블을 삭제하지 않는다.
 기존 DB에 `study_material.content_type` 컬럼이 있으면 `docs/sql/study-material-drop-content-type.sql`을 별도로 적용한다. Hibernate `ddl-auto=update`는 이 컬럼을 자동 삭제하지 않는다.
 이전 `study-api.sql`을 이미 적용한 DB는 `docs/sql/study-topic-migration.sql`을 별도로 적용한다. 첫 번째 태그를 주제로 옮긴 뒤 기존 태그 테이블과 불필요한 컬럼을 삭제한다. 새 초기 마이그레이션과 중복 적용하지 않는다.
 DB 마이그레이션은 코드 배포 전에 반영해야 한다.

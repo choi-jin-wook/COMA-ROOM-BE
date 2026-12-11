@@ -15,6 +15,7 @@ import com.coma.comaroom.event.repository.EventParticipateRepository;
 import com.coma.comaroom.event.repository.EventRepository;
 import com.coma.comaroom.member.entity.Member;
 import com.coma.comaroom.member.entity.Role;
+import com.coma.comaroom.study.service.StudyAttendanceService;
 import com.coma.comaroom.utils.SecurityUtils;
 import lombok.AllArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -34,6 +35,7 @@ public class EventService {
     private final EventRepository eventRepository;
     private StringRedisTemplate redisTemplate;
     private final EventParticipateRepository eventParticipateRepository;
+    private final StudyAttendanceService studyAttendanceService;
 
 
 
@@ -55,6 +57,7 @@ public class EventService {
             throw new BusinessException(EventError.ALREADY_ATTENDED);
         }
 
+        studyAttendanceService.recordIfStudyQr(createAttendanceRequestDto.getQrCodeId(), currentUser);
         event.addParticipant(currentUser);
         currentUser.setXp(currentUser.getXp() + event.getRewardXp());
     }
